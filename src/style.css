@@ -1,0 +1,175 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --fg: #1f2328;
+  --muted: #656d76;
+  --card: #ffffff;
+  --border: #d0d7de;
+  --accent: #0969da;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  line-height: 1.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8d96a0;
+    --card: #161b22;
+    --border: #30363d;
+    --accent: #4493f8;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+a { color: var(--accent); }
+
+code {
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+}
+
+.hero, main, footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.hero { padding-top: 40px; }
+.hero h1 { margin-bottom: 0.25em; }
+
+.support { color: var(--muted); }
+.support .ok { color: #1a7f37; }
+.support .ng { color: #cf222e; }
+.support button { margin-left: 1em; }
+
+section {
+  margin: 48px 0;
+}
+
+section > p { color: var(--muted); }
+
+/* 画像は <img> と同様にサイズ指定でき、CSS が優先される */
+img-auto-parallax {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--border);
+}
+
+/* ポインタ位置 (-1…1) が CSS 変数で取れるので、追加の演出にも使える */
+img-auto-parallax[data-active] {
+  transform: perspective(800px) rotateY(calc(var(--img-auto-parallax-x) * 3deg))
+    rotateX(calc(var(--img-auto-parallax-y) * -3deg));
+}
+img-auto-parallax { transition: transform 0.1s linear; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+figure { margin: 0; }
+figcaption {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.live, .playground {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .live, .playground { grid-template-columns: 1fr; }
+}
+
+.live-status, .controls {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.live-status progress { width: 100%; }
+
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+.controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.controls label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls output {
+  float: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+select, input[type='range'] { width: 100%; }
+
+/* ---- ロック画面風 ---- */
+.lock-screen {
+  position: relative;
+  max-width: 380px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+.lock-screen img-auto-parallax {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  transform: none;
+  /* foreground レイヤーは透過部分があるので背景色を付けない */
+  background: transparent;
+}
+
+.lock-screen .clock {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(4rem, 22vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+footer {
+  padding-bottom: 40px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}

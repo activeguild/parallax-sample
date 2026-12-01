@@ -1,0 +1,19 @@
+{
+  "name": "parallax-sample",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "img-auto-parallax のサンプル",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "img-auto-parallax": "^0.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
