@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>img-auto-parallax サンプル</title>
+  </head>
+  <body>
+    <header class="hero">
+      <h1>img-auto-parallax サンプル</h1>
+      <p>
+        <a href="https://github.com/antfu/img-auto-parallax" target="_blank" rel="noopener">img-auto-parallax</a>
+        は、写真の深度をブラウザ上 (WebGPU) で推定し、ホバーや端末の傾きに合わせて立体的に動かす
+        <code>&lt;img&gt;</code> 互換の Web Component です。
+      </p>
+      <p class="support">
+        WebGPU: <strong id="support">確認中…</strong>
+        <button id="gyro" type="button" hidden>傾きセンサーを許可</button>
+      </p>
+    </header>
+
+    <main>
+      <!-- 1. 事前計算した深度マップを使う(モデル読み込みなし) -->
+      <section>
+        <h2>1. 基本 — 事前計算した深度マップ</h2>
+        <p>
+          <code>src-depth</code> に深度マップ (近いほど明るいグレースケール PNG) を指定すると、
+          モデルを読み込まずに即座に動きます。画像の上でポインタを動かしてみてください。
+        </p>
+        <div class="grid">
+          <figure>
+            <img-auto-parallax
+              src="/images/sheep.jpg"
+              src-depth="/images/sheep.depth.png"
+              alt="丘の上の羊"
+              strength="0.05"
+            ></img-auto-parallax>
+            <figcaption>parallax のみ</figcaption>
+          </figure>
+          <figure>
+            <img-auto-parallax
+              src="/images/lantern-alley.jpg"
+              src-depth="/images/lantern-alley.depth.png"
+              alt="提灯の灯る路地"
+              strength="0.05"
+              defocus="0.7"
+              refocus
+            ></img-auto-parallax>
+            <figcaption><code>defocus</code> — ポインタ下にピントが合う</figcaption>
+          </figure>
+          <figure>
+            <img-auto-parallax
+              src="/images/fuji-trains.jpg"
+              src-depth="/images/fuji-trains.depth.png"
+              alt="富士山と電車"
+              idle="sway"
+              trigger="page-hover gyro"
+            ></img-auto-parallax>
+            <figcaption><code>idle="sway"</code> + <code>trigger="page-hover"</code></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 2. ブラウザ上でモデルを動かして深度を推定 -->
+      <section>
+        <h2>2. ブラウザ上で深度を推定</h2>
+        <p>
+          <code>src-depth</code> を指定しない場合、同梱の深度推定モデルをダウンロードして端末上で推定します。
+          初回はモデル (数十 MB) の読み込みに時間がかかります。
+        </p>
+        <div class="live">
+          <img-auto-parallax
+            id="live"
+            src="/images/tokyo-street.jpg"
+            alt="東京の街並み"
+            loading="lazy"
+            strength="0.05"
+          ></img-auto-parallax>
+          <div class="live-status">
+            <label>
+              モデル
+              <select id="live-model">
+                <option value="depth-anything">depth-anything (高品質)</option>
+                <option value="fastdepth">fastdepth (軽量 5MB)</option>
+              </select>
+            </label>
+            <progress id="live-progress" max="1" value="0"></progress>
+            <p>状態: <code id="live-state">static</code></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 属性を操作できるプレイグラウンド -->
+      <section>
+        <h2>3. プレイグラウンド</h2>
+        <div class="playground">
+          <img-auto-parallax
+            id="playground"
+            src="/images/tokyo-street.jpg"
+            src-depth="/images/tokyo-street.depth.png"
+            alt="東京の街並み"
+          ></img-auto-parallax>
+          <form id="controls" class="controls">
+            <label>strength <output></output>
+              <input type="range" name="strength" min="0" max="0.15" step="0.005" value="0.03" />
+            </label>
+            <label>focus-depth <output></output>
+              <input type="range" name="focusDepth" min="0" max="1" step="0.05" value="0.5" />
+            </label>
+            <label>defocus <output></output>
+              <input type="range" name="defocus" min="0" max="1" step="0.05" value="0" />
+            </label>
+            <label>smoothing <output></output>
+              <input type="range" name="smoothing" min="0" max="600" step="10" value="150" />
+            </label>
+            <label>trigger
+              <select name="trigger">
+                <option>auto</option>
+                <option>self-hover</option>
+                <option>page-hover</option>
+                <option>gyro</option>
+                <option>both</option>
+              </select>
+            </label>
+            <label>idle
+              <select name="idle">
+                <option>none</option>
+                <option>sway</option>
+              </select>
+            </label>
+            <label>view
+              <select name="view">
+                <option>image</option>
+                <option>depth</option>
+              </select>
+            </label>
+            <label>layer
+              <select name="layer">
+                <option>image</option>
+                <option>foreground</option>
+                <option>background</option>
+                <option>flat</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" name="invert" /> invert</label>
+          </form>
+        </div>
+      </section>
+
+      <!-- 4. ロック画面風の深度エフェクト -->
+      <section>
+        <h2>4. ロック画面風エフェクト</h2>
+        <p>
+          同じ画像を <code>layer="background"</code> と <code>layer="foreground"</code> で重ね、
+          その間に時計を挟むと、時計が被写体の奥に回り込みます。
+        </p>
+        <div class="lock-screen">
+          <img-auto-parallax
+            src="/images/fern.jpg"
+            src-depth="/images/fern.depth.png"
+            layer="background" cutoff="0.55" strength="0.05" trigger="page-hover gyro"
+            alt=""
+          ></img-auto-parallax>
+          <time id="clock" class="clock">00:00</time>
+          <img-auto-parallax
+            src="/images/fern.jpg"
+            src-depth="/images/fern.depth.png"
+            layer="foreground" cutoff="0.55" strength="0.05" trigger="page-hover gyro"
+            alt="陽の当たるシダ"
+          ></img-auto-parallax>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      写真: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>
+      (<a href="https://github.com/antfu/img-auto-parallax/blob/main/docs/public/images/CREDITS.md" target="_blank" rel="noopener">クレジット</a>)
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
