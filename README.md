@@ -14,6 +14,11 @@ npm run preview
 
 > WebGPU が必要です。`https://` か `localhost` で開いてください。非対応の環境では通常の画像として表示されます。
 
+## Vercel へのデプロイ
+
+`vercel.json` で Vite のビルド設定 (`npm run build` → `dist/`) を指定しているので、リポジトリをインポートするだけでデプロイできます。
+Production は `main` ブランチからデプロイされます。
+
 ## サンプルの内容
 
 | セクション | 内容 |
